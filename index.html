@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rutas Oficiales | AUTOCOLCA</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/gpx.min.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        #map { height: 400px; width: 100%; border-radius: 0.75rem; border: 2px solid #e2e8f0; }
+        .btn-descarga { transition: transform 0.2s; }
+        .btn-descarga:hover { transform: translateY(-3px); }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+
+    <div class="max-w-4xl mx-auto py-8 px-4">
+        <header class="bg-white p-6 rounded-t-2xl shadow-md border-b-4 border-blue-600">
+            <h1 class="text-3xl font-bold uppercase text-gray-900">Trekking: Mirador - Sangalle</h1>
+            <p class="text-gray-600 mt-1 font-semibold">Proyecto de Infraestructura Turística</p>
+        </header>
+
+        <div class="bg-white p-4 shadow-md">
+            <div id="map"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-b-2xl shadow-md">
+            <h2 class="text-xl font-bold mb-6 text-center text-gray-700">Opciones de Descarga Directa</h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                
+                <button onclick="mostrarQR()" class="btn-descarga bg-green-600 text-white rounded-xl p-4 flex flex-col items-center">
+                    <span class="text-2xl mb-1">📱</span>
+                    <span class="font-bold text-sm">iPhone/Android</span>
+                </button>
+
+                <a href="archivos/sangalle/ruta.gpx" download class="btn-descarga bg-blue-600 text-white rounded-xl p-4 flex flex-col items-center">
+                    <span class="text-2xl mb-1">📄</span>
+                    <span class="font-bold text-sm">Archivo (.GPX)</span>
+                </a>
+
+                <a href="archivos/sangalle/ruta.kml" download class="btn-descarga bg-yellow-500 text-white rounded-xl p-4 flex flex-col items-center">
+                    <span class="text-2xl mb-1">🌍</span>
+                    <span class="font-bold text-sm">Google Earth</span>
+                </a>
+
+                <a href="archivos/sangalle/ruta.tcx" download class="btn-descarga bg-gray-800 text-white rounded-xl p-4 flex flex-col items-center">
+                    <span class="text-2xl mb-1">⌚</span>
+                    <span class="font-bold text-sm">A tu GPS (.TCX)</span>
+                </a>
+            </div>
+
+            <div id="zona-qr" class="hidden mt-6 p-6 bg-gray-50 rounded-xl border flex flex-col items-center">
+                <p class="mb-3 text-center font-bold">Escanea el QR para abrir en tu celular</p>
+                <div id="codigo-qr"></div>
+                <button onclick="cerrarQR()" class="mt-4 text-red-500 font-bold">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar el mapa 
+        var map = L.map('map');
+        L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+            attribution: 'Map data: © OpenStreetMap'
+        }).addTo(map);
+
+        // Leer el archivo GPX
+        var gpxRuta = 'archivos/sangalle/ruta.gpx'; 
+        
+        new L.GPX(gpxRuta, {
+            async: true,
+            marker_options: {
+                startIconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/pin-icon-start.png',
+                endIconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/pin-icon-end.png',
+                shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet-gpx/1.7.0/pin-shadow.png'
+            },
+            polyline_options: { color: 'red', weight: 4, opacity: 0.8 }
+        }).on('loaded', function(e) {
+            map.fitBounds(e.target.getBounds());
+        }).addTo(map);
+
+        // Lógica del QR
+        function mostrarQR() {
+            document.getElementById('zona-qr').classList.remove('hidden');
+            document.getElementById('codigo-qr').innerHTML = ""; 
+            
+            var urlActual = window.location.href.replace('index.html', '');
+            var linkDescarga = urlActual + "archivos/sangalle/ruta.gpx";
+            
+            new QRCode(document.getElementById('codigo-qr'), {
+                text: linkDescarga,
+                width: 150, height: 150
+            });
+        }
+
+        function cerrarQR() {
+            document.getElementById('zona-qr').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
